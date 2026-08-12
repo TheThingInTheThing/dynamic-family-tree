@@ -20,6 +20,18 @@ const memberForm = document.getElementById("member-form");
 const memberIdInput = document.getElementById("member-id");
 const memberNameInput = document.getElementById("member-name");
 const memberDobInput = document.getElementById("member-dob");
+
+// The Date of Birth must not be in the future. Clamp the picker to today so
+// it cannot select a future date, and use the same bound for submit-time
+// validation in case a future value is entered manually.
+function todayIso() {
+    const now = new Date();
+    // Build the date string in the local timezone so it matches what the
+    // browser's date input reports.
+    const offset = now.getTimezoneOffset();
+    return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+}
+memberDobInput.max = todayIso();
 const memberGenderInput = document.getElementById("member-gender");
 const memberRelationshipInput =
     document.getElementById("member-relationship");
@@ -316,6 +328,15 @@ memberForm.addEventListener(
                 );
         }
 
+
+        // Reject a future date of birth even if it bypasses the picker.
+        if (
+            memberDobInput.value &&
+            memberDobInput.value > todayIso()
+        ) {
+            alert("Date of Birth cannot be in the future.");
+            return;
+        }
 
         const memberData = {
 
